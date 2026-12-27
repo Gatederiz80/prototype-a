@@ -3,9 +3,11 @@ export const PREFIX='manabi-quest:prototype:player:';
 export const IDS=['p001','p002','p003','visitor'];
 const nat=x=>Number.isSafeInteger(x)&&x>=0;
 export function validate(s){
- if(!s||typeof s!=='object'||!s.meta||s.meta.version!==1||!IDS.includes(s.meta.id)||typeof s.meta.savedAt!=='string'||!Number.isFinite(Date.parse(s.meta.savedAt))||!nat(s.growth?.points)||!nat(s.growth?.exp)|| (s.meta.id!=='visitor'&&!nat(s.growth?.completedProblems)))throw Error('不正なセーブ形式または非対応バージョン');
- const {id,savedAt}=s.meta; const {points,exp,completedProblems}=s.growth;
- return {meta:{version:1,id,savedAt},growth:{points,exp,...(id==='visitor'?{}:{completedProblems})}};
+ if(!s||typeof s!=='object'||!s.meta||![1,2].includes(s.meta.version)||!IDS.includes(s.meta.id)||typeof s.meta.savedAt!=='string'||!Number.isFinite(Date.parse(s.meta.savedAt))||!nat(s.growth?.points)||!nat(s.growth?.exp)|| (s.meta.id!=='visitor'&&!nat(s.growth?.completedProblems)))throw Error('不正なセーブ形式または非対応バージョン');
+ const {id,savedAt}=s.meta;
+ const textMode=s.preferences?.textMode ?? 'normal';
+ if(id!=='visitor'&&!['normal','kana'].includes(textMode))throw Error('設定形式不正'); const {points,exp,completedProblems}=s.growth;
+ return {meta:{version:1,id,savedAt},growth:{points,exp,...(id==='visitor'?{}:{completedProblems})},...(id==='visitor'?{}:{preferences:{textMode}})};
 }
 export function initial(id,points=1000){return validate({meta:{version:1,id,savedAt:new Date().toISOString()},growth:{points,exp:0,completedProblems:0}})}
 export function read(storage,id){const raw=storage.getItem(PREFIX+id);if(raw===null)return null;const s=validate(JSON.parse(raw));if(s.meta.id!==id)throw Error('ID不一致');return s;}

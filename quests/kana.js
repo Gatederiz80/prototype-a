@@ -1,0 +1,18 @@
+import {beginRound} from '../common/reward.js?v=kana1';
+import {beep} from '../common/sound.js?v=kana1';
+import {mode} from '../common/ui.js?v=kana1';
+export function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+export function deckFor(groups){return shuffle(groups.flatMap(g=>shuffle(g).slice(0,2))).slice(0,10);}
+export function gain(hint,miss){return Math.max(0,(hint?8:10)-2*miss);}
+export function mountKana({root,players,home,shop,el,button,reset,scene}){
+ const s=players.current(), m=mode(s), t=(a,b)=>m==='normal'?b:a;let master,level,deck,n,score,miss,combo,best,round,used,qm,hint,tiles,locked;
+ const sound=v=>beep(v).catch(()=>{});
+ const heading=()=>{reset();root.append(el('h1',t('📖 こくごクエスト','📖 国語クエスト')));};
+ function menu(){round?.cancel();heading();root.append(scene(),el('h2',t('レベルを えらぼう','レベルを選択')));for(let i=1;i<=5;i++)root.append(button(`Lv ${i} — ${['2〜3もじ','4〜5もじ','6〜8もじ','かんじ・みじかい','かんじ・ながい'][i-1]}`,()=>start(i),'kana-level'));root.append(button('ホーム',home));}
+ function start(i){level=i;deck=deckFor(master[i]);n=score=miss=combo=best=0;round=beginRound(localStorage,{playerId:s.meta.id,subject:'kana',level:'k'+i,questionCount:10});question();}
+ function ruby(node,c,r){if(!r){node.textContent=c;return;}const x=el('ruby',c);x.append(el('rt',r));node.replaceChildren(x);}
+ function question(){heading();used=[];qm=0;hint=false;locked=false;const w=deck[n];tiles=shuffle([...Array.from(w.word,(c,i)=>({c,r:w.readings?.[i],id:i})),...Array(12-Array.from(w.word).length).fill(null)]);root.append(el('p',`${n+1} / 10　${score} P`));const grid=el('div',undefined,'kana-tiles');const refs=[];for(const tile of tiles){if(!tile){grid.append(el('div'));continue;}const b=button(tile.c,()=>{if(locked||used.includes(tile.id))return;if(tile.c===Array.from(w.word)[used.length]){used.push(tile.id);b.classList.add('right');b.disabled=true;sound(true);if(used.length===Array.from(w.word).length){locked=true;score+=gain(hint,qm);combo++;best=Math.max(best,combo);answer(false);}}else{miss++;qm++;combo=0;b.classList.add('wrong');sound(false);}},'kana-tile');refs.push([b,tile]);grid.append(b);}root.append(grid);if(level>=4){const h=button('ふりがな',()=>{hint=true;for(const [b,tile] of refs)ruby(b,tile.c,tile.r);h.textContent='✓ ふりがなつけたよ！';h.disabled=true;});root.append(h);}root.append(button('わからん、つぎ！',()=>{if(locked)return;locked=true;miss++;combo=0;answer(true);}),button('もうやめる！',menu));}
+ function answer(skip){heading();root.append(el('h2',skip?'こたえは…':'せいかい！'));const w=deck[n],a=el('div',undefined,'kana-answer');Array.from(w.word).forEach((c,i)=>{const x=el('span');ruby(x,c,w.readings?.[i]);a.append(x);});root.append(a,button('つぎへすすむ',()=>{if(!locked)return;locked=false;if(n===9){finish();}else{n++;question();}}));}
+ function finish(){heading();try{round.complete({points:score,answeredCount:10,history:{score,miss,combo:best}});}catch(e){root.append(el('p','セーブできません：'+e.message),button('もういちど セーブ',finish),button('もうやめる！',menu));return;}root.append(el('h2','クリア！'),el('p',`${score} P / EXP +${score}`),el('p',`ミス ${miss} / コンボ ${best}`),button('もういちど',()=>start(level)),button('レベルを えらぶ',menu),button('おかいもの',shop),button('ホーム',home));}
+ heading();const loading=el('p','よみこみちゅう…');root.append(loading,button('ホーム',home));fetch(new URL('../masters/kana.json?v=kana1',import.meta.url)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json();}).then(x=>{if(!loading.isConnected)return;master=x;menu();}).catch(e=>{if(!loading.isConnected)return;heading();root.append(el('p','よみこめません：'+e.message),button('ホーム',home));});
+}

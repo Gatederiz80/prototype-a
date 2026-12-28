@@ -15,3 +15,9 @@ export function speak(text,report){
  u.onstart=()=>report('読み上げ開始: '+text);u.onend=()=>report('読み上げ終了: '+text);u.onerror=e=>report('読み上げエラー: '+e.error);
  speechSynthesis.cancel();speechSynthesis.speak(u);
 }
+// Short original synthesized achievement cues, no audio assets.
+export async function celebration(kind){
+ const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error('Web Audio 非対応');context ||= new Audio();await context.resume();if(context.state!=='running')throw Error('AudioContext が起動できません');
+ const notes=kind==='clear'?[523.25,659.25,783.99,1046.5]:[659.25,880,1046.5];const t=context.currentTime;
+ notes.forEach((hz,i)=>{const o=context.createOscillator(),g=context.createGain(),s=t+i*.105,d=i===notes.length-1?.24:.13;o.type='triangle';o.frequency.value=hz;g.gain.setValueAtTime(.10,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(context.destination);o.start(s);o.stop(s+d+.01);});
+}

@@ -1,8 +1,8 @@
-import {mountKana} from './quests/kana.js?v=kana1';
-import {openSystemInfo} from './common/admin.js?v=kana1';
-import {createPlayers} from './common/player.js?v=kana1';
-import {parseImport,importSave,exportSave,read} from './common/save.js?v=kana1';
-import {quests,mode,text,title,day,playerName} from './common/ui.js?v=kana1';
+import {mountKana} from './quests/kana.js?v=kana2';
+import {openSystemInfo} from './common/admin.js?v=kana2';
+import {createPlayers} from './common/player.js?v=kana2';
+import {parseImport,importSave,exportSave,read} from './common/save.js?v=kana2';
+import {quests,mode,text,title,day,playerName} from './common/ui.js?v=kana2';
 const root=document.querySelector('#app');let players;
 function el(tag,content,cls){const n=document.createElement(tag);if(content!==undefined)n.textContent=content;if(cls)n.className=cls;return n;}
 function button(label,fn,cls){const n=el('button',label,cls);n.addEventListener('click',fn);return n;}

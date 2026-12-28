@@ -5,4 +5,4 @@ export const index=m=>({kana:0,grade2:1,normal:2})[m]??0;
 export const text=(k,m)=>words[k][index(m)];
 export const title=(q,m)=>q[2+index(m)];
 export const day=(date=new Date())=>date.getHours()>=6&&date.getHours()<18;
-export const playerName=id=>({p001:'ゆうしゃ①',p002:'ゆうしゃ②',p003:'ゆうしゃ③',visitor:'ビジター'})[id];
+export const playerName=id=>({p001:'ゆうしゃダズル',p002:'ゆうしゃサニー',p003:'ゆうしゃウォーデン',visitor:'ビジター'})[id];

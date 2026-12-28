@@ -1,4 +1,4 @@
-import {read,save,IDS} from './save.js?v=kana1';
+import {read,save,IDS} from './save.js?v=kana2';
 const nat=x=>Number.isSafeInteger(x)&&x>=0;
 const key=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]+$/.test(x)&&!['__proto__','constructor','prototype'].includes(x);
 // One in-memory handle per round. Keep the same handle for retry; discard on navigation.

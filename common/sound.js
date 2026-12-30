@@ -18,6 +18,6 @@ export function speak(text,report){
 // Short original synthesized achievement cues, no audio assets.
 export async function celebration(kind){
  const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error('Web Audio 非対応');context ||= new Audio();await context.resume();if(context.state!=='running')throw Error('AudioContext が起動できません');
- const notes=kind==='clear'?[523.25,659.25,783.99,1046.5]:[659.25,880,1046.5];const t=context.currentTime;
- notes.forEach((hz,i)=>{const o=context.createOscillator(),g=context.createGain(),s=t+i*.105,d=i===notes.length-1?.24:.13;o.type='triangle';o.frequency.value=hz;g.gain.setValueAtTime(.10,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(context.destination);o.start(s);o.stop(s+d+.01);});
+ const notes=kind==='clear'?[523.25,659.25,783.99,1046.5]:[1046.5,1046.5];const t=context.currentTime;
+ notes.forEach((hz,i)=>{const o=context.createOscillator(),g=context.createGain(),s=t+i*(kind==='clear'?.105:.15),d=kind==='clear'?(i===notes.length-1?.24:.13):(i===0?.10:.25);o.type='triangle';o.frequency.value=hz;g.gain.setValueAtTime(.10,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(context.destination);o.start(s);o.stop(s+d+.01);});
 }
